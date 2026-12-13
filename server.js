@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import helmet from "helmet";
@@ -13,6 +14,8 @@ import authRouter from './routes/auth.js';
 import cookieParser from 'cookie-parser';
 
 import locationsRouter from './routes/locations.js';
+
+import pool from './config/db.js';
 
 dotenv.config();
 
@@ -58,6 +61,11 @@ app.use((err, req, res, next) => {
     error: process.env.NODE_ENV === 'production' ? 'Внутренняя ошибка сервера' : err.message
   });
 });
+
+const initSql = fs.readFileSync(path.resolve('init.sql'), 'utf8');
+pool.query(initSql)
+  .then(() => console.log('✅ Таблицы из init.sql успешно загружены!'))
+  .catch(err => console.error('❌ Ошибка init.sql:', err.message));
 
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, '0.0.0.0', () => {
