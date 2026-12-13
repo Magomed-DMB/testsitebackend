@@ -9,6 +9,7 @@ const pool = mysql.createPool({
   user: process.env.MYSQL_USER || 'renthub_user',
   password: process.env.MYSQL_PASSWORD || 'renthub_pass',
   database: process.env.MYSQL_DATABASE || 'renthub',
+  multipleStatements: true,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
